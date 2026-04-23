@@ -68,7 +68,8 @@ final class ILB_Admin_UI {
     public function enqueue_assets( string $hook ): void {
         $post_type = get_current_screen()->post_type ?? '';
         $is_ilb_screen = in_array( $post_type, [ 'ilb_player', 'ilb_team', 'ilb_lineup' ], true )
-            || str_contains( $hook, 'ilb_' );
+            || str_contains( $hook, 'ilb_' )
+            || str_contains( $hook, 'ittihad-main' );
 
         if ( ! $is_ilb_screen ) {
             return;
