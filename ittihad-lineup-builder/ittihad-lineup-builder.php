@@ -3,7 +3,7 @@
  * Plugin Name:       Ittihad Misrata Lineup Builder
  * Plugin URI:        https://github.com/x414i
  * Description:       إنشاء وإدارة تشكيلات الفرق الرياضية بشكل مرئي تفاعلي مع إمكانية السحب والإفلات
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Mohamed S. Belaiid 
