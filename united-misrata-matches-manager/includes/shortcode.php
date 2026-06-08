@@ -28,6 +28,10 @@ add_action( 'init', 'ummm_register_shortcode' );
  * @return string Rendered HTML.
  */
 function ummm_shortcode_handler( $atts, $content = '' ) {
+	wp_enqueue_style( 'ummm-frontend' );
+	wp_enqueue_script( 'ummm-tabs' );
+	wp_enqueue_script( 'ummm-modal' );
+
 	$atts = shortcode_atts(
 		array(
 			'view'   => 'cards',
