@@ -160,6 +160,8 @@ function ummm_get_match_data( $post_id ) {
 		'competition'     => get_post_meta( $post_id, '_ummm_competition', true ),
 		'score_ft'        => get_post_meta( $post_id, '_ummm_score_ft', true ),
 		'score_ht'        => get_post_meta( $post_id, '_ummm_score_ht', true ),
+		'home_scorers'    => get_post_meta( $post_id, '_ummm_home_scorers', true ),
+		'away_scorers'    => get_post_meta( $post_id, '_ummm_away_scorers', true ),
 		'referee'         => get_post_meta( $post_id, '_ummm_referee', true ),
 		'status'          => get_post_field( 'post_status', $post_id ),
 		'thumbnail'       => get_the_post_thumbnail_url( $post_id, 'medium' ),
