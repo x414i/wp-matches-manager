@@ -250,8 +250,16 @@ function ummm_render_docs_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'ليس لديك صلاحية الوصول إلى هذه الصفحة.', 'ummm' ) );
 	}
+	
+	$is_generated = isset( $_GET['dummy_generated'] ) && $_GET['dummy_generated'] == 1;
 	?>
 	<div class="ummm-docs-wrap">
+
+		<?php if ( $is_generated ) : ?>
+			<div class="notice notice-success is-dismissible" style="margin: 0 0 20px;">
+				<p><?php esc_html_e( 'تمت إضافة 12 مباراة وهمية بنجاح!', 'ummm' ); ?></p>
+			</div>
+		<?php endif; ?>
 
 		<!-- ── Hero ── -->
 		<div class="ummm-docs-hero">
@@ -450,6 +458,22 @@ function ummm_render_docs_page() {
 
 		</div><!-- .ummm-docs-grid -->
 
+		<!-- ── 6. Dummy Data Generation ── -->
+		<div class="ummm-docs-card ummm-docs-card--full" style="margin-bottom: 20px; border-color: #d63638;">
+			<h2 class="ummm-docs-card__heading">
+				<span class="ummm-icon">🛠️</span>
+				<?php esc_html_e( 'أدوات المطور', 'ummm' ); ?>
+			</h2>
+			<p><?php esc_html_e( 'استخدم هذا الزر لإنشاء 12 مباراة وهمية بشكل عشوائي كبيانات تجريبية. سيقوم بإنشاء فرق وهمية إذا لم توجد وإضافة تواريخ ونتائج عشوائية.', 'ummm' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="ummm_generate_dummy">
+				<?php wp_nonce_field( 'ummm_generate', 'ummm_generate_nonce' ); ?>
+				<button type="submit" class="button button-primary" style="background: #d63638; border-color: #d63638; margin-top: 10px;">
+					<?php esc_html_e( 'إنشاء 12 مباراة وهمية', 'ummm' ); ?>
+				</button>
+			</form>
+		</div>
+
 		<p style="color:#aaa; font-size:0.78rem; text-align:center; margin-top: 10px;">
 			<?php
 			printf(
@@ -463,3 +487,88 @@ function ummm_render_docs_page() {
 	</div><!-- .ummm-docs-wrap -->
 	<?php
 }
+
+/**
+ * Handle dummy data generation.
+ */
+function ummm_generate_dummy_data() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Unauthorized' );
+	}
+	if ( ! isset( $_POST['ummm_generate_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['ummm_generate_nonce'] ), 'ummm_generate' ) ) {
+		wp_die( 'Invalid nonce' );
+	}
+
+	$statuses = array( 'upcoming', 'live', 'finished', 'postponed' );
+	$teams = get_terms( array( 'taxonomy' => 'ummm_team', 'hide_empty' => false ) );
+	$team_ids = array();
+	
+	if ( ! is_wp_error( $teams ) && ! empty( $teams ) ) {
+		foreach ( $teams as $team ) {
+			$team_ids[] = $team->term_id;
+		}
+	} else {
+		// If no teams exist, create some dummy teams
+		$dummy_teams = array( 'الاتحاد', 'النصر', 'الأهلي', 'الهلال', 'المدينة', 'السويحلي' );
+		foreach ( $dummy_teams as $dt ) {
+			$term = wp_insert_term( $dt, 'ummm_team' );
+			if ( ! is_wp_error( $term ) ) {
+				$team_ids[] = $term['term_id'];
+			}
+		}
+	}
+
+	if ( empty( $team_ids ) ) {
+		wp_die( 'Could not create or find teams.' );
+	}
+
+	for ( $i = 1; $i <= 12; $i++ ) {
+		$home = $team_ids[ array_rand( $team_ids ) ];
+		$away = $team_ids[ array_rand( $team_ids ) ];
+		
+		// Ensure home and away are different if we have enough teams
+		while ( $home === $away && count( $team_ids ) > 1 ) {
+			$away = $team_ids[ array_rand( $team_ids ) ];
+		}
+
+		$status = $statuses[ array_rand( $statuses ) ];
+		
+		$post_id = wp_insert_post( array(
+			'post_title'   => 'مباراة ودية ' . $i . ' (' . wp_generate_password( 4, false ) . ')',
+			'post_type'    => 'ummm_matches',
+			'post_status'  => $status,
+		) );
+
+		if ( ! is_wp_error( $post_id ) ) {
+			update_post_meta( $post_id, '_ummm_home_team', $home );
+			update_post_meta( $post_id, '_ummm_away_team', $away );
+			
+			// Date logic: random date between -15 days and +15 days
+			$days_offset = rand( -15, 15 );
+			$date = gmdate( 'Y-m-d', strtotime( "$days_offset days" ) );
+			update_post_meta( $post_id, '_ummm_match_date', $date );
+			update_post_meta( $post_id, '_ummm_match_time', wp_rand( 15, 21 ) . ':00' );
+			update_post_meta( $post_id, '_ummm_stadium', 'ملعب مصراتة' );
+			update_post_meta( $post_id, '_ummm_competition', 'الدوري الودي' );
+			
+			if ( 'finished' === $status ) {
+				$score_home = wp_rand( 0, 3 );
+				$score_away = wp_rand( 0, 3 );
+				update_post_meta( $post_id, '_ummm_score_ft', "$score_home - $score_away" );
+				update_post_meta( $post_id, '_ummm_score_ht', '0 - 0' );
+				if ( $score_home > 0 ) update_post_meta( $post_id, '_ummm_home_scorers', 'محمد (د 45)' );
+				if ( $score_away > 0 ) update_post_meta( $post_id, '_ummm_away_scorers', 'علي (د 90)' );
+			}
+		}
+	}
+	
+	// Clear shortcode transients to ensure the new matches show up immediately.
+	global $wpdb;
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ummm_sc_%'" );
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_ummm_sc_%'" );
+
+	wp_safe_redirect( add_query_arg( array( 'post_type' => 'ummm_matches', 'page' => 'ummm-docs', 'dummy_generated' => 1 ), admin_url( 'edit.php' ) ) );
+	exit;
+}
+add_action( 'admin_post_ummm_generate_dummy', 'ummm_generate_dummy_data' );
+
