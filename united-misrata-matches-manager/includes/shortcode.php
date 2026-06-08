@@ -49,8 +49,14 @@ function ummm_shortcode_handler( $atts, $content = '' ) {
 	$number = intval( $atts['number'] );
 	$order  = ( 'DESC' === strtoupper( $atts['order'] ) ) ? 'DESC' : 'ASC';
 
+	$paged = ( get_query_var( 'paged' ) ) ? get_query_var( 'paged' ) : ( ( get_query_var( 'page' ) ) ? get_query_var( 'page' ) : 1 );
+
+	if ( 'cards' === $view && -1 === $number ) {
+		$number = 9;
+	}
+
 	// Try transient cache (60 seconds) to reduce duplicate queries per page load.
-	$cache_key = 'ummm_sc_' . md5( wp_json_encode( compact( 'view', 'team', 'sport', 'status', 'number', 'order' ) ) );
+	$cache_key = 'ummm_sc_' . md5( wp_json_encode( compact( 'view', 'team', 'sport', 'status', 'number', 'order', 'paged' ) ) );
 	$cached    = get_transient( $cache_key );
 	if ( false !== $cached ) {
 		return $cached;
@@ -62,6 +68,7 @@ function ummm_shortcode_handler( $atts, $content = '' ) {
 		'sport'  => $sport,
 		'number' => $number,
 		'order'  => $order,
+		'paged'  => $paged,
 	) );
 
 	$output = ummm_render_matches( $query, $view, compact( 'team', 'sport', 'status', 'number', 'order' ) );
