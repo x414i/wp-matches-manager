@@ -271,8 +271,9 @@
 }
 
 .ummm-card__competition {
-  font-size: 0.75rem;
-  color: var(--ummm-text-muted);
+  font-size: 0.9rem;
+  color: #bbb;
+  font-weight: 600;
   max-width: 50%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -319,7 +320,7 @@
 }
 
 .ummm-card__team-name {
-  font-size: 0.82rem;
+  font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
   color: #fff;
@@ -337,7 +338,7 @@
 }
 
 .ummm-card__score {
-  font-size: 1.9rem;
+  font-size: 2.2rem;
   font-weight: 900;
   color: #fff;
   line-height: 1;
@@ -345,14 +346,14 @@
 }
 
 .ummm-card__score--vs {
-  font-size: 1.1rem;
+  font-size: 1.4rem;
   color: var(--ummm-text-dim);
   font-weight: 700;
 }
 
 .ummm-card__score-ht {
-  font-size: 0.7rem;
-  color: var(--ummm-text-muted);
+  font-size: 0.8rem;
+  color: #bbb;
 }
 
 /* Footer */
@@ -368,16 +369,53 @@
 .ummm-card__meta {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.75rem;
-  color: var(--ummm-text-muted);
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #bbb;
+  font-weight: 500;
 }
 
 .ummm-card__meta svg {
-  width: 13px;
-  height: 13px;
-  opacity: 0.6;
+  width: 15px;
+  height: 15px;
+  opacity: 0.8;
   flex-shrink: 0;
+}
+
+/* =====================================================================
+   Pagination
+   ===================================================================== */
+.ummm-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+.ummm-pagination a,
+.ummm-pagination span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 8px 14px;
+  background: var(--ummm-bg-card);
+  border: 1px solid var(--ummm-border);
+  color: var(--ummm-text);
+  border-radius: var(--ummm-radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all var(--ummm-transition);
+}
+.ummm-pagination a:hover {
+  background: var(--ummm-bg-card-2);
+  border-color: var(--ummm-green);
+  color: var(--ummm-green-light);
+}
+.ummm-pagination .current {
+  background: var(--ummm-green);
+  color: #fff;
+  border-color: var(--ummm-green);
 }
 
 /* =====================================================================
@@ -699,7 +737,7 @@
 
 @media (max-width: 480px) {
   .ummm-card__team-name {
-    font-size: 0.75rem;
+    font-size: 0.9rem;
   }
 
   .ummm-card__header {
