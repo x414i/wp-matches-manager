@@ -24,7 +24,9 @@ if ( ! $query->have_posts() ) {
 			$status_lbl  = esc_html( ummm_status_label( $data['status'] ) );
 			$is_live     = ( 'live' === $data['status'] );
 			?>
-			<article class="ummm-card <?php echo $status_cls; ?><?php echo $is_live ? ' ummm-card--live' : ''; ?>">
+			<article class="ummm-card <?php echo $status_cls; ?><?php echo $is_live ? ' ummm-card--live' : ''; ?>"
+					data-match="<?php echo esc_attr( wp_json_encode( $data ) ); ?>"
+					style="cursor: pointer;">
 
 				<div class="ummm-card__header">
 					<span class="ummm-badge <?php echo $status_cls; ?><?php echo $is_live ? ' ummm-badge--pulse' : ''; ?>">
@@ -67,22 +69,6 @@ if ( ! $query->have_posts() ) {
 
 				</div>
 
-				<div class="ummm-card__footer">
-					<?php if ( $data['match_date'] ) : ?>
-						<span class="ummm-card__meta">
-							<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M1 7h14" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-							<?php echo esc_html( $data['match_date'] ); ?>
-							<?php echo $data['match_time'] ? ' | ' . esc_html( $data['match_time'] ) : ''; ?>
-						</span>
-					<?php endif; ?>
-					<?php if ( $data['stadium'] ) : ?>
-						<span class="ummm-card__meta">
-							<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8 1C5.24 1 3 3.24 3 6c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="1.5" stroke="currentColor" stroke-width="1.5"/></svg>
-							<?php echo esc_html( $data['stadium'] ); ?>
-						</span>
-					<?php endif; ?>
-				</div>
-
 			</article>
 		<?php endwhile; ?>
 	</div>
@@ -101,4 +87,21 @@ if ( ! $query->have_posts() ) {
 			?>
 		</div>
 	<?php endif; ?>
+
+	<!-- Modal Structure -->
+	<div id="ummm-match-modal" class="ummm-modal" aria-hidden="true">
+		<div class="ummm-modal__overlay" tabindex="-1" data-micromodal-close>
+			<div class="ummm-modal__container" role="dialog" aria-modal="true" aria-labelledby="ummm-modal-title">
+				<header class="ummm-modal__header">
+					<h2 class="ummm-modal__title" id="ummm-modal-title">
+						<?php esc_html_e( 'تفاصيل المباراة', 'ummm' ); ?>
+					</h2>
+					<button class="ummm-modal__close" aria-label="Close modal" data-micromodal-close></button>
+				</header>
+				<main class="ummm-modal__content" id="ummm-modal-content">
+					<!-- Match details dynamically inserted here by JS -->
+				</main>
+			</div>
+		</div>
+	</div>
 </div>
