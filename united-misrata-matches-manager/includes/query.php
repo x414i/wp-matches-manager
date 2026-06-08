@@ -32,6 +32,7 @@ function ummm_get_matches( array $params = array() ) {
 		'number'  => -1,
 		'orderby' => 'meta_value',
 		'order'   => 'ASC',
+		'paged'   => 1,
 	);
 	$params = wp_parse_args( $params, $defaults );
 
@@ -46,8 +47,12 @@ function ummm_get_matches( array $params = array() ) {
 		'orderby'        => 'meta_value',
 		'meta_key'       => '_ummm_match_date',
 		'order'          => ( 'DESC' === strtoupper( $params['order'] ) ) ? 'DESC' : 'ASC',
-		'no_found_rows'  => true,
+		'paged'          => intval( $params['paged'] ),
 	);
+
+	if ( -1 === intval( $params['number'] ) ) {
+		$query_args['no_found_rows'] = true;
+	}
 
 	// Taxonomy filters.
 	$tax_query = array();
