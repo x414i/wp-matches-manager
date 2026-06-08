@@ -50,6 +50,8 @@ function ummm_render_match_details_meta_box( $post ) {
 	$competition    = get_post_meta( $post->ID, '_ummm_competition', true );
 	$score_ft       = get_post_meta( $post->ID, '_ummm_score_ft', true );
 	$score_ht       = get_post_meta( $post->ID, '_ummm_score_ht', true );
+	$home_scorers   = get_post_meta( $post->ID, '_ummm_home_scorers', true );
+	$away_scorers   = get_post_meta( $post->ID, '_ummm_away_scorers', true );
 	$referee        = get_post_meta( $post->ID, '_ummm_referee', true );
 
 	// Get all teams for dropdown.
@@ -159,6 +161,18 @@ function ummm_render_match_details_meta_box( $post ) {
 			font-size: 18px;
 			flex-shrink: 0;
 			border: 2px solid #dcdcde;
+		}
+		.ummm-scorers-area {
+			width: 100%;
+			padding: 8px 10px;
+			border: 1px solid #8c8f94;
+			border-radius: 4px;
+			font-size: 13px;
+			font-family: inherit;
+			direction: rtl;
+			background: #fff;
+			min-height: 60px;
+			resize: vertical;
 		}
 	</style>
 
@@ -292,6 +306,18 @@ function ummm_render_match_details_meta_box( $post ) {
 					value="<?php echo esc_attr( isset( explode( '-', $score_ht )[1] ) ? trim( explode( '-', $score_ht )[1] ) : '' ); ?>"
 					placeholder="الضيف" style="text-align:center;">
 			</div>
+		</div>
+
+		<div class="ummm-meta-field">
+			<label for="ummm_home_scorers"><?php esc_html_e( 'مسجلي أهداف المستضيف', 'ummm' ); ?></label>
+			<textarea id="ummm_home_scorers" name="ummm_home_scorers" class="ummm-scorers-area" placeholder="مثال: أحمد (د 15)&#10;محمد (د 45)"><?php echo esc_textarea( $home_scorers ); ?></textarea>
+			<p class="description" style="font-size:11px; color:#666; margin-top:4px;">اكتب اسم اللاعب متبوعاً بدقيقة الهدف والشوط في سطر جديد لكل هدف.</p>
+		</div>
+
+		<div class="ummm-meta-field">
+			<label for="ummm_away_scorers"><?php esc_html_e( 'مسجلي أهداف الضيف', 'ummm' ); ?></label>
+			<textarea id="ummm_away_scorers" name="ummm_away_scorers" class="ummm-scorers-area" placeholder="مثال: علي (د 30)&#10;عمر (د 90)"><?php echo esc_textarea( $away_scorers ); ?></textarea>
+			<p class="description" style="font-size:11px; color:#666; margin-top:4px;">اكتب اسم اللاعب متبوعاً بدقيقة الهدف والشوط في سطر جديد لكل هدف.</p>
 		</div>
 
 	</div>
@@ -432,6 +458,14 @@ function ummm_save_match_meta( $post_id ) {
 		delete_post_meta( $post_id, '_ummm_score_ht' );
 	}
 
+	// Scorers.
+	if ( isset( $_POST['ummm_home_scorers'] ) ) {
+		update_post_meta( $post_id, '_ummm_home_scorers', sanitize_textarea_field( wp_unslash( $_POST['ummm_home_scorers'] ) ) );
+	}
+	if ( isset( $_POST['ummm_away_scorers'] ) ) {
+		update_post_meta( $post_id, '_ummm_away_scorers', sanitize_textarea_field( wp_unslash( $_POST['ummm_away_scorers'] ) ) );
+	}
+
 	// Save the match status as post_status.
 	$allowed_statuses = array( 'upcoming', 'live', 'finished', 'postponed' );
 	if ( isset( $_POST['ummm_match_status'] )
@@ -444,6 +478,11 @@ function ummm_save_match_meta( $post_id ) {
 		) );
 		add_action( 'save_post_ummm_matches', 'ummm_save_match_meta' );
 	}
+
+	// Clear shortcode transients.
+	global $wpdb;
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ummm_sc_%'" );
+	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_ummm_sc_%'" );
 }
 add_action( 'save_post_ummm_matches', 'ummm_save_match_meta' );
 

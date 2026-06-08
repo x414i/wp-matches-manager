@@ -32,6 +32,7 @@ function ummm_get_matches( array $params = array() ) {
 		'number'  => -1,
 		'orderby' => 'meta_value',
 		'order'   => 'ASC',
+		'paged'   => 1,
 	);
 	$params = wp_parse_args( $params, $defaults );
 
@@ -46,8 +47,12 @@ function ummm_get_matches( array $params = array() ) {
 		'orderby'        => 'meta_value',
 		'meta_key'       => '_ummm_match_date',
 		'order'          => ( 'DESC' === strtoupper( $params['order'] ) ) ? 'DESC' : 'ASC',
-		'no_found_rows'  => true,
+		'paged'          => intval( $params['paged'] ),
 	);
+
+	if ( -1 === intval( $params['number'] ) ) {
+		$query_args['no_found_rows'] = true;
+	}
 
 	// Taxonomy filters.
 	$tax_query = array();
@@ -155,6 +160,8 @@ function ummm_get_match_data( $post_id ) {
 		'competition'     => get_post_meta( $post_id, '_ummm_competition', true ),
 		'score_ft'        => get_post_meta( $post_id, '_ummm_score_ft', true ),
 		'score_ht'        => get_post_meta( $post_id, '_ummm_score_ht', true ),
+		'home_scorers'    => get_post_meta( $post_id, '_ummm_home_scorers', true ),
+		'away_scorers'    => get_post_meta( $post_id, '_ummm_away_scorers', true ),
 		'referee'         => get_post_meta( $post_id, '_ummm_referee', true ),
 		'status'          => get_post_field( 'post_status', $post_id ),
 		'thumbnail'       => get_the_post_thumbnail_url( $post_id, 'medium' ),

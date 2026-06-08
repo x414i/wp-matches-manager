@@ -37,23 +37,22 @@ final class ILB_Admin_UI {
             __( 'نادي الاتحاد المصراتي', 'ittihad-lineup' ),
             __( 'الاتحاد المصراتي', 'ittihad-lineup' ),
             'edit_posts',
-            'ilb_main_menu',
+            'ittihad-main',
             [ $this, 'render_dashboard' ],
             'dashicons-shield',
             30
         );
-
         add_submenu_page(
-            'ilb_main_menu',
+            'ittihad-main',
             __( 'لوحة التحكم', 'ittihad-lineup' ),
             __( 'لوحة التحكم', 'ittihad-lineup' ),
             'edit_posts',
-            'ilb_main_menu',
+            'ittihad-main',
             [ $this, 'render_dashboard' ]
         );
 
         add_submenu_page(
-            'ilb_main_menu',
+            'ittihad-main',
             __( 'منشئ التشكيلة', 'ittihad-lineup' ),
             __( '⚽ منشئ التشكيلة', 'ittihad-lineup' ),
             'edit_posts',
@@ -69,7 +68,8 @@ final class ILB_Admin_UI {
     public function enqueue_assets( string $hook ): void {
         $post_type = get_current_screen()->post_type ?? '';
         $is_ilb_screen = in_array( $post_type, [ 'ilb_player', 'ilb_team', 'ilb_lineup' ], true )
-            || str_contains( $hook, 'ilb_' );
+            || str_contains( $hook, 'ilb_' )
+            || str_contains( $hook, 'ittihad-main' );
 
         if ( ! $is_ilb_screen ) {
             return;
@@ -424,69 +424,128 @@ final class ILB_Admin_UI {
         $player_count = wp_count_posts( 'ilb_player' )->publish ?? 0;
         $team_count   = wp_count_posts( 'ilb_team' )->publish   ?? 0;
         $lineup_count = wp_count_posts( 'ilb_lineup' )->publish ?? 0;
+
+        $latest_lineups = get_posts([
+            'post_type'      => 'ilb_lineup',
+            'posts_per_page' => 5,
+            'post_status'    => 'publish',
+        ]);
         ?>
         <div class="wrap ilb-wrap" dir="rtl">
-            <div class="ilb-dashboard">
-                <div class="ilb-dashboard__header">
-                    <div class="ilb-dashboard__logo">🏆</div>
-                    <div>
-                        <h1><?php esc_html_e( 'نادي الاتحاد المصراتي', 'ittihad-lineup' ); ?></h1>
-                        <p><?php esc_html_e( 'إدارة التشكيلات الرياضية', 'ittihad-lineup' ); ?></p>
-                    </div>
-                </div>
+            <div class="ilb-container">
+                <div class="ilb-dashboard">
+                    <header class="ilb-dashboard__header">
+                        <div class="ilb-dashboard__header-content">
+                            <div class="ilb-dashboard__logo">🦅</div>
+                            <div class="ilb-dashboard__title-wrap">
+                                <h1><?php esc_html_e( 'نادي الاتحاد المصراتي', 'ittihad-lineup' ); ?></h1>
+                                <p><?php esc_html_e( 'لوحة تحكم منشئ التشكيلات الرياضية', 'ittihad-lineup' ); ?></p>
+                            </div>
+                        </div>
+                        <div class="ilb-dashboard__header-actions">
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=ilb_builder' ) ); ?>" class="ilb-btn ilb-btn--gold">
+                                ⚽ <?php esc_html_e( 'فتح المنشئ', 'ittihad-lineup' ); ?>
+                            </a>
+                        </div>
+                    </header>
 
-                <div class="ilb-stats-grid">
-                    <div class="ilb-stat-card">
-                        <span class="ilb-stat-icon">👥</span>
-                        <span class="ilb-stat-number"><?php echo esc_html( $player_count ); ?></span>
-                        <span class="ilb-stat-label"><?php esc_html_e( 'لاعب', 'ittihad-lineup' ); ?></span>
-                        <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_player' ) ); ?>" class="ilb-stat-link"><?php esc_html_e( 'عرض الكل', 'ittihad-lineup' ); ?></a>
-                    </div>
-                    <div class="ilb-stat-card">
-                        <span class="ilb-stat-icon">🏟️</span>
-                        <span class="ilb-stat-number"><?php echo esc_html( $team_count ); ?></span>
-                        <span class="ilb-stat-label"><?php esc_html_e( 'فريق', 'ittihad-lineup' ); ?></span>
-                        <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_team' ) ); ?>" class="ilb-stat-link"><?php esc_html_e( 'عرض الكل', 'ittihad-lineup' ); ?></a>
-                    </div>
-                    <div class="ilb-stat-card">
-                        <span class="ilb-stat-icon">⚽</span>
-                        <span class="ilb-stat-number"><?php echo esc_html( $lineup_count ); ?></span>
-                        <span class="ilb-stat-label"><?php esc_html_e( 'تشكيلة', 'ittihad-lineup' ); ?></span>
-                        <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_lineup' ) ); ?>" class="ilb-stat-link"><?php esc_html_e( 'عرض الكل', 'ittihad-lineup' ); ?></a>
-                    </div>
-                </div>
+                    <div class="ilb-dashboard__grid">
+                        <div class="ilb-dashboard__main">
+                            <section class="ilb-stats-grid">
+                                <div class="ilb-stat-card">
+                                    <div class="ilb-stat-card__icon ilb-stat-card__icon--players">👥</div>
+                                    <div class="ilb-stat-card__content">
+                                        <span class="ilb-stat-number"><?php echo esc_html( $player_count ); ?></span>
+                                        <span class="ilb-stat-label"><?php esc_html_e( 'اللاعبون المسجلون', 'ittihad-lineup' ); ?></span>
+                                    </div>
+                                    <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_player' ) ); ?>" class="ilb-stat-link"></a>
+                                </div>
+                                <div class="ilb-stat-card">
+                                    <div class="ilb-stat-card__icon ilb-stat-card__icon--teams">🏟️</div>
+                                    <div class="ilb-stat-card__content">
+                                        <span class="ilb-stat-number"><?php echo esc_html( $team_count ); ?></span>
+                                        <span class="ilb-stat-label"><?php esc_html_e( 'الفرق الرياضية', 'ittihad-lineup' ); ?></span>
+                                    </div>
+                                    <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_team' ) ); ?>" class="ilb-stat-link"></a>
+                                </div>
+                                <div class="ilb-stat-card">
+                                    <div class="ilb-stat-card__icon ilb-stat-card__icon--lineups">⚽</div>
+                                    <div class="ilb-stat-card__content">
+                                        <span class="ilb-stat-number"><?php echo esc_html( $lineup_count ); ?></span>
+                                        <span class="ilb-stat-label"><?php esc_html_e( 'تشكيلة منشأة', 'ittihad-lineup' ); ?></span>
+                                    </div>
+                                    <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_lineup' ) ); ?>" class="ilb-stat-link"></a>
+                                </div>
+                            </section>
 
-                <div class="ilb-quick-actions">
-                    <h2><?php esc_html_e( 'إجراءات سريعة', 'ittihad-lineup' ); ?></h2>
-                    <div class="ilb-actions-grid">
-                        <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_player' ) ); ?>" class="ilb-action-btn">
-                            <span>➕</span> <?php esc_html_e( 'إضافة لاعب', 'ittihad-lineup' ); ?>
-                        </a>
-                        <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_team' ) ); ?>" class="ilb-action-btn">
-                            <span>➕</span> <?php esc_html_e( 'إضافة فريق', 'ittihad-lineup' ); ?>
-                        </a>
-                        <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_lineup' ) ); ?>" class="ilb-action-btn">
-                            <span>➕</span> <?php esc_html_e( 'إنشاء تشكيلة', 'ittihad-lineup' ); ?>
-                        </a>
-                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=ilb_builder' ) ); ?>" class="ilb-action-btn ilb-action-btn--primary">
-                            <span>⚽</span> <?php esc_html_e( 'منشئ التشكيلة', 'ittihad-lineup' ); ?>
-                        </a>
+                            <section class="ilb-dashboard-box ilb-quick-actions">
+                                <div class="ilb-dashboard-box__header">
+                                    <h3>🚀 <?php esc_html_e( 'إجراءات سريعة', 'ittihad-lineup' ); ?></h3>
+                                </div>
+                                <div class="ilb-actions-grid">
+                                    <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_player' ) ); ?>" class="ilb-action-item">
+                                        <span class="ilb-action-item__icon">👤</span>
+                                        <span class="ilb-action-item__text"><?php esc_html_e( 'إضافة لاعب جديد', 'ittihad-lineup' ); ?></span>
+                                    </a>
+                                    <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_team' ) ); ?>" class="ilb-action-item">
+                                        <span class="ilb-action-item__icon">🛡️</span>
+                                        <span class="ilb-action-item__text"><?php esc_html_e( 'إضافة فريق جديد', 'ittihad-lineup' ); ?></span>
+                                    </a>
+                                    <a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=ilb_lineup' ) ); ?>" class="ilb-action-item">
+                                        <span class="ilb-action-item__icon">📋</span>
+                                        <span class="ilb-action-item__text"><?php esc_html_e( 'إعداد تشكيلة جديدة', 'ittihad-lineup' ); ?></span>
+                                    </a>
+                                </div>
+                            </section>
+
+                            <section class="ilb-dashboard-box ilb-latest-lineups">
+                                <div class="ilb-dashboard-box__header">
+                                    <h3>🕒 <?php esc_html_e( 'آخر التشكيلات', 'ittihad-lineup' ); ?></h3>
+                                    <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=ilb_lineup' ) ); ?>"><?php esc_html_e( 'عرض الكل', 'ittihad-lineup' ); ?></a>
+                                </div>
+                                <div class="ilb-latest-list">
+                                    <?php if ( $latest_lineups ) : ?>
+                                        <?php foreach ( $latest_lineups as $l ) : ?>
+                                            <div class="ilb-latest-item">
+                                                <div class="ilb-latest-item__info">
+                                                    <strong><?php echo esc_html( $l->post_title ); ?></strong>
+                                                    <span><?php echo get_the_date( '', $l->ID ); ?></span>
+                                                </div>
+                                                <div class="ilb-latest-item__actions">
+                                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=ilb_builder&lineup_id=' . $l->ID ) ); ?>" class="button button-small">
+                                                        <?php esc_html_e( 'تعديل', 'ittihad-lineup' ); ?>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    <?php else : ?>
+                                        <p class="ilb-empty-state"><?php esc_html_e( 'لم يتم إنشاء أي تشكيلات بعد.', 'ittihad-lineup' ); ?></p>
+                                    <?php endif; ?>
+                                </div>
+                            </section>
+                        </div>
+
+                        <aside class="ilb-dashboard__sidebar">
+                            <div class="ilb-dashboard-box ilb-help-card">
+                                <h3>📘 <?php esc_html_e( 'دليل البدء', 'ittihad-lineup' ); ?></h3>
+                                <ul class="ilb-help-steps">
+                                    <li><span>1</span> <?php esc_html_e( 'أضف اللاعبين وبياناتهم', 'ittihad-lineup' ); ?></li>
+                                    <li><span>2</span> <?php esc_html_e( 'أنشئ الفرق الرياضية', 'ittihad-lineup' ); ?></li>
+                                    <li><span>3</span> <?php esc_html_e( 'أنشئ تشكيلة للمباراة', 'ittihad-lineup' ); ?></li>
+                                    <li><span>4</span> <?php esc_html_e( 'استخدم المنشئ لتوزيع اللاعبين', 'ittihad-lineup' ); ?></li>
+                                </ul>
+                            </div>
+
+                            <div class="ilb-dashboard-box ilb-info-card">
+                                <h3>ℹ️ <?php esc_html_e( 'عن الإضافة', 'ittihad-lineup' ); ?></h3>
+                                <p><?php esc_html_e( 'هذه الإضافة مخصصة لنادي الاتحاد المصراتي لإدارة وتشكيل فرق كرة القدم والرياضات الأخرى بشكل احترافي.', 'ittihad-lineup' ); ?></p>
+                                <div class="ilb-developer-info">
+                                    <p><?php esc_html_e( 'طُوِّر بواسطة:', 'ittihad-lineup' ); ?> <strong>محمد بلعيد</strong></p>
+                                </div>
+                            </div>
+                         dynamic content here
+                        </aside>
                     </div>
-                </div>
-
-                <div class="ilb-guide">
-                    <h2><?php esc_html_e( 'دليل الاستخدام السريع', 'ittihad-lineup' ); ?></h2>
-                    <ol class="ilb-guide-steps">
-                        <li><?php esc_html_e( 'أضف لاعبين من قسم "اللاعبون" مع صورة ورقم ومركز لكل لاعب', 'ittihad-lineup' ); ?></li>
-                        <li><?php esc_html_e( 'أنشئ فريقاً من قسم "الفرق" وحدد نوع الرياضة', 'ittihad-lineup' ); ?></li>
-                        <li><?php esc_html_e( 'أنشئ تشكيلة جديدة وارتبطها بالفريق', 'ittihad-lineup' ); ?></li>
-                        <li><?php esc_html_e( 'افتح "منشئ التشكيلة" واسحب اللاعبين إلى مواضعهم', 'ittihad-lineup' ); ?></li>
-                        <li><?php esc_html_e( 'انسخ الشورت كود وضعه في أي صفحة: [ittihad_lineup id="X"]', 'ittihad-lineup' ); ?></li>
-                    </ol>
-                </div>
-
-                <div class="ilb-credits">
-                    <p><?php esc_html_e( 'طُوِّر بواسطة', 'ittihad-lineup' ); ?>: <strong>محمد بلعيد</strong> — <a href="https://github.com/x414i" target="_blank">github.com/x414i</a></p>
                 </div>
             </div>
         </div>
@@ -507,7 +566,8 @@ final class ILB_Admin_UI {
         $all_teams   = get_posts( [ 'post_type' => 'ilb_team',   'posts_per_page' => -1, 'post_status' => 'publish' ] );
         ?>
         <div class="wrap ilb-wrap ilb-builder-wrap" dir="rtl">
-            <div class="ilb-builder" id="ilb-builder"
+            <div class="ilb-container pd-0 h-100">
+                <div class="ilb-builder" id="ilb-builder"
                  data-lineup-id="<?php echo esc_attr( $lineup_id ); ?>"
                  data-sport-type="<?php echo esc_attr( $sport ); ?>"
                  data-field-type="<?php echo esc_attr( $field_type ); ?>"
@@ -697,7 +757,9 @@ final class ILB_Admin_UI {
                         </div>
                     </div>
                 </div>
+                </div>
             </div>
+        </div>
         </div>
         <?php
     }

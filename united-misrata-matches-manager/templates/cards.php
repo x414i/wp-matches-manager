@@ -86,4 +86,19 @@ if ( ! $query->have_posts() ) {
 			</article>
 		<?php endwhile; ?>
 	</div>
+
+	<?php if ( $query->max_num_pages > 1 ) : ?>
+		<div class="ummm-pagination">
+			<?php
+			echo wp_kses_post( paginate_links( array(
+				'base'      => str_replace( 999999999, '%#%', esc_url( get_pagenum_link( 999999999 ) ) ),
+				'format'    => '?paged=%#%',
+				'current'   => max( 1, get_query_var( 'paged' ), get_query_var( 'page' ) ),
+				'total'     => $query->max_num_pages,
+				'prev_text' => __( '&laquo; السابق', 'ummm' ),
+				'next_text' => __( 'التالي &raquo;', 'ummm' ),
+			) ) );
+			?>
+		</div>
+	<?php endif; ?>
 </div>
